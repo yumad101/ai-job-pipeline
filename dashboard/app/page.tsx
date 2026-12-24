@@ -48,7 +48,9 @@ async function WarRoomContent({ searchParams }: { searchParams: Promise<SP> }) {
     <div className="space-y-10">
       {data.demo && (
         <p className="notched-sm border border-gold/40 bg-gold/10 px-3 py-2 text-xs text-gold">
-          Local preview: reading the repo&apos;s run files; actions are kept in memory only.
+          {data.demoSample
+            ? "Demo data: invented jobs for a made-up sample profile (Alex Rivera). Actions are kept in memory only."
+            : "Local preview: reading the repo's run files; actions are kept in memory only."}
         </p>
       )}
       <section className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">

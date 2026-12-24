@@ -49,4 +49,4 @@ export type Run = {
   source_stats: Record<string, unknown> | null;
 };
 
-export type DashboardData = { jobs: Job[]; events: JobEvent[]; runs: Run[]; demo: boolean; signedIn: boolean };
+export type DashboardData = { jobs: Job[]; events: JobEvent[]; runs: Run[]; demo: boolean; demoSample?: boolean; signedIn: boolean };

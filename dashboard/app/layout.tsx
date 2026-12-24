@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { HeaderStats, HeaderStatsSkeleton } from "@/components/header-stats";
 import { MobileNav, Nav } from "@/components/nav";
 import { ToastHost } from "@/components/toast";
+import { DEMO_SAMPLE } from "@/lib/demo";
 import "./globals.css";
 
 const cinzel = Cinzel({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-cinzel" });
@@ -32,6 +33,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </svg>
                 <span className="text-engraved text-lg text-silver">Job Quest</span>
               </Link>
+              {DEMO_SAMPLE && (
+                <span className="rounded border border-gold/50 bg-gold/10 px-2 py-0.5 text-[11px] uppercase tracking-wider text-gold">Demo data</span>
+              )}
               <Nav />
               <div className="ml-auto">
                 <Suspense fallback={<HeaderStatsSkeleton />}>

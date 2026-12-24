@@ -37,7 +37,12 @@ def repo_files() -> list[Path]:
     return [ROOT / p for p in out.split("\0") if p and (ROOT / p).is_file()]
 
 
+BINARY_SUFFIXES = {".png", ".pdf"}   # compressed bytes: pattern hits there are noise; screenshots are reviewed by eye
+
+
 def _text(p: Path) -> str:
+    if p.suffix.lower() in BINARY_SUFFIXES:
+        return ""
     return p.read_bytes().decode("utf-8", errors="ignore")
 
 

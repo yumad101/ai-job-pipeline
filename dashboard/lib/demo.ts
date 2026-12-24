@@ -1,12 +1,22 @@
-// Local-only preview mode: reads the pipeline's own run files from the repo so the UI can be developed and
-// screenshotted without signing in. Disabled in production builds regardless of the env var.
+// Dev-only preview mode, disabled in production builds regardless of the env var.
+//   JOBQUEST_DEMO=1      serves the committed, invented sample dataset in dashboard/demo/data.json (safe to screenshot).
+//   JOBQUEST_DEMO=local  reads the pipeline's own run files (../out, ../state) so the UI can be developed on real runs.
 import "server-only";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import type { DashboardData, Job, JobEvent, JobStatus, Run } from "./types";
 
-export const DEMO = process.env.NODE_ENV !== "production" && process.env.JOBQUEST_DEMO === "1";
+const MODE = process.env.NODE_ENV !== "production" ? process.env.JOBQUEST_DEMO : undefined;
+export const DEMO = MODE === "1" || MODE === "local";
+export const DEMO_SAMPLE = MODE === "1";
 export const REPO = path.resolve(process.cwd(), "..");
+const SAMPLE_DIR = path.join(process.cwd(), "demo");
+
+/** Maps a resume key from the sample dataset (out/demo/<folder>/<file>) to its committed file. */
+export function sampleFile(key: string): string | null {
+  if (!key.startsWith("out/demo/")) return null;
+  return path.join(SAMPLE_DIR, "resumes", key.slice("out/demo/".length));
+}
 
 type ApplyFields = { referral_contact?: string | null; apply_note?: string | null };
 type Store = { status: Map<string, JobStatus>; notes: Map<string, string>; apply: Map<string, ApplyFields>; events: JobEvent[] };
@@ -25,7 +35,36 @@ function walkJobsJson(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+// The sample dataset stores timestamps relative to refTime; shift them so the newest run looks 3 hours old.
+function shifted(iso: string | null, delta: number): string | null {
+  return iso ? new Date(new Date(iso).getTime() + delta).toISOString() : iso;
+}
+
+function sampleData(): DashboardData {
+  const doc = JSON.parse(readFileSync(path.join(SAMPLE_DIR, "data.json"), "utf8"));
+  const delta = Date.now() - 3 * 36e5 - new Date(doc.runs[doc.runs.length - 1].finished_at).getTime();
+  const jobs: Job[] = doc.jobs.map((j: Job) => ({
+    ...j, posted_at: shifted(j.posted_at, delta), first_seen_at: shifted(j.first_seen_at, delta),
+  }));
+  const events: JobEvent[] = doc.events.map((e: JobEvent) => ({ ...e, at: shifted(e.at, delta)! }));
+  const runs: Run[] = doc.runs.map((r: Run) => ({ ...r, started_at: shifted(r.started_at, delta)!, finished_at: shifted(r.finished_at, delta) }));
+  for (const [id, s] of store.status) {
+    const j = jobs.find((x) => x.id === id);
+    if (j) j.status = s;
+  }
+  for (const [id, n] of store.notes) {
+    const j = jobs.find((x) => x.id === id);
+    if (j) j.hold_note = n;
+  }
+  for (const [id, a] of store.apply) {
+    const j = jobs.find((x) => x.id === id);
+    if (j) Object.assign(j, a);
+  }
+  return { jobs, events: [...events, ...store.events.map((e) => ({ ...e, id: e.id + 1000 }))], runs: runs.reverse(), demo: true, demoSample: true, signedIn: true };
+}
+
 export function demoData(): DashboardData {
+  if (DEMO_SAMPLE) return sampleData();
   const jobs = new Map<string, Job>();
   const runs: Run[] = [];
   const ledger = path.join(REPO, "state", "jobs.jsonl");
