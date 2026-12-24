@@ -1,8 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { DEMO } from "./lib/demo-mode";
 
 const PUBLIC = ["/login", "/auth/callback"];
-const DEMO = process.env.NODE_ENV !== "production" && process.env.JOBQUEST_DEMO === "1";
 
 // Refreshes the Supabase session cookie and keeps everyone except the owner out.
 export async function proxy(request: NextRequest) {

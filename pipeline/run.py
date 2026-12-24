@@ -411,6 +411,9 @@ def cmd_build(a) -> None:
             notes = f"from backlog (first seen {str(c.get('first_seen_at', ''))[:10]}) | " + notes
         if r["trims"]:
             notes += f" | trimmed for one page: {', '.join(r['trims'])}"
+        if r["over_one_page"]:
+            notes += f" | OVER ONE PAGE: {r['pages']} pages after all trims"
+            print(f"WARNING: {c['company']} resume is {r['pages']} pages after all trims; kept, flagged over_one_page", file=sys.stderr)
         notes += " | Leadership: " + _leadership_note(t, r)
         (folder / "Job_Description.md").write_text(
             f"# {c['company']} — {c['title']}\n\n{c.get('location','')} · posted {c.get('posted_at')} · {c.get('applicants','')}\n\n"
@@ -429,12 +432,13 @@ def cmd_build(a) -> None:
         res_path = folder / (name + (".pdf" if r["compiled"] else ".tex"))
         built.append({"id": t["id"], "folder": str(folder.relative_to(config.ROOT)),
                       "resume_path": str(res_path.relative_to(config.ROOT)), "compiled": r["compiled"],
-                      "pages": r["pages"], "trims": r["trims"], "tailoring_notes": notes.strip(" |"),
+                      "pages": r["pages"], "over_one_page": r["over_one_page"], "trims": r["trims"], "tailoring_notes": notes.strip(" |"),
                       "cover_letter_path": cl_path})
         print(f"[{i}] {c['company']} — {c['title']}: {'PDF ' + str(r['pages']) + 'p' if r['compiled'] else 'tex only'}"
               f"{' trims=' + ','.join(r['trims']) if r['trims'] else ''}")
     _dump(BUILT, built)
-    print(f"built {len(built)} → {outdir}")
+    over = [f"{cands[b['id']]['company']} ({b['pages']} pages)" for b in built if b["over_one_page"]]
+    print(f"built {len(built)} → {outdir}" + (f"; OVER ONE PAGE after all trims: {', '.join(over)}" if over else ""))
 
 
 def cmd_publish(a) -> None:
@@ -517,7 +521,9 @@ def cmd_publish(a) -> None:
             print(f"closed-postings count failed: {e}", file=sys.stderr)
     if closed:
         print(closed)
-    p = write_summary(outdir, run, tailored, overflow, dropped, dups, unscored, closed)
+    p = write_summary(outdir, run, tailored, overflow, dropped, dups, unscored, closed,
+                      over_page=[f"{cands[b['id']]['company']} ({b['pages']} pages)" for b in built.values()
+                                 if b.get("over_one_page") and b["id"] in cands])
     if ctx["settings"].get("mode") == runctx.MANUAL:
         _publish_manual_links(store, run_id, built, p)
     print(f"summary → {p}")

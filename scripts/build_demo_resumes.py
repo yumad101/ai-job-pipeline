@@ -19,7 +19,7 @@ from pipeline.resume_lib import load_library  # noqa: E402
 
 OUT = ROOT / "dashboard" / "demo" / "resumes"
 SKILLS_AI = ["AI & ML", ["Claude API", "Claude Code", "RAG", "Vector Embeddings", "scikit-learn", "LightGBM", "pandas"]]
-SKILLS_ENG = ["Engineering", ["Docker", "AWS (ECS, S3)", "GitHub Actions", "Redis", "FastAPI", "React", "Next.js", "Playwright", "pytest"]]
+SKILLS_ENG = ["Deployment, DevOps & Testing", ["Docker", "AWS (ECS, S3)", "GitHub Actions", "Redis", "FastAPI", "React", "Next.js", "Playwright", "pytest"]]
 SKILLS_LANG = ["Programming Languages", ["Python", "TypeScript", "JavaScript", "SQL (PostgreSQL & SQLite)"]]
 SKILLS_DATA = ["Data & Visualization", ["dbt", "Metabase", "NumPy", "Matplotlib", "Jupyter"]]
 

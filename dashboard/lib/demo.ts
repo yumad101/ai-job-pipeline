@@ -6,9 +6,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import type { DashboardData, Job, JobEvent, JobStatus, Run } from "./types";
 
-const MODE = process.env.NODE_ENV !== "production" ? process.env.JOBQUEST_DEMO : undefined;
-export const DEMO = MODE === "1" || MODE === "local";
-export const DEMO_SAMPLE = MODE === "1";
+import { DEMO, DEMO_SAMPLE } from "./demo-mode";
+export { DEMO, DEMO_SAMPLE };
 export const REPO = path.resolve(process.cwd(), "..");
 const SAMPLE_DIR = path.join(process.cwd(), "demo");
 

@@ -9,7 +9,7 @@ GOOD = {
                    "brightleaf": ["brightleaf.1"]},
     "projects": {"transit": ["transit.1"], "recipe": []},
     "coursework": ["Data Structures and Algorithms"],
-    "skills": [["Languages", ["Python", "TypeScript"]], ["AI", ["Claude Code", "RAG"]]],
+    "skills": [["Programming Languages", ["Python", "TypeScript"]], ["AI & ML", ["Claude Code", "RAG"]]],
     "leadership": None,
     "cover_letter": None,
 }
@@ -39,6 +39,17 @@ def test_invented_skill_is_rejected():
     bad = {**GOOD, "skills": [["Frameworks", ["Kubernetes", "Rust"]]]}
     probs = validate(bad, lib)
     assert len([p for p in probs if "Kubernetes" in p or "Rust" in p]) == 2
+
+
+def test_unknown_skills_label_is_rejected():
+    lib = load_library()
+    bad = {**GOOD, "skills": [["Things I Am Great At", ["Python"]]]}
+    probs = validate(bad, lib)
+    assert any("Things I Am Great At" in p and "label" in p for p in probs)
+    with pytest.raises(DecisionError):
+        render(bad, lib)
+    ok = {**GOOD, "skills": [["  ai & ml ", ["Python"]]]}          # master labels match case-insensitively
+    assert not [p for p in validate(ok, lib) if "label" in p]
 
 
 def test_leadership_requires_reason_and_renders_named_org():

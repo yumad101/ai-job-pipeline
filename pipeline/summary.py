@@ -25,7 +25,7 @@ def closed_line(closed: list[dict], days: int = 7) -> str | None:
 
 
 def write_summary(outdir: Path, run: dict, tailored: list[dict], overflow: list[dict], dropped: list[dict],
-                  dups: list[dict], unscored: list[dict], closed: str | None = None) -> Path:
+                  dups: list[dict], unscored: list[dict], closed: str | None = None, over_page: list[str] | None = None) -> Path:
     L = [f"# Job run {run['id']}", "",
          f"Fetched {run['fetched']} · new after dedupe {run['deduped']} · passed prefilter {run['prefiltered']} · "
          f"scored {run['scored']} · tailored {run['tailored']} · overflow {run['overflow_count']}", ""]
@@ -38,6 +38,8 @@ def write_summary(outdir: Path, run: dict, tailored: list[dict], overflow: list[
     if sel.get("shortfall"):
         L += [f"**Short of min by {sel['shortfall']}:** not enough jobs at fit {st.get('fit_floor', 40)}+ in new postings "
               "plus the 14-day backlog.", ""]
+    if over_page:
+        L += ["**Over one page after all trims (PDF kept, check by hand):** " + "; ".join(over_page), ""]
     if closed:
         L += [f"**Postings that closed on you:** {closed}", ""]
     if run.get("errors"):

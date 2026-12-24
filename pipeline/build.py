@@ -85,7 +85,7 @@ def build_one(decision: dict, lib: Library, prefs: dict, outdir: Path, name: str
     trims: list[str] = []
     order = list(prefs.get("trim_order") or [])
     min_b = int(prefs.get("min_bullets_per_entry", 2))
-    result = {"name": name, "trims": trims, "pages": None, "compiled": False, "log": ""}
+    result = {"name": name, "trims": trims, "pages": None, "compiled": False, "over_one_page": False, "log": ""}
     with tempfile.TemporaryDirectory() as td:
         tdp = Path(td)
         while True:
@@ -99,7 +99,7 @@ def build_one(decision: dict, lib: Library, prefs: dict, outdir: Path, name: str
             if pages == 1 or not order:
                 (outdir / f"{name}.tex").write_text(tex, encoding="utf-8")
                 shutil.copy(pdf, outdir / f"{name}.pdf")
-                result.update(compiled=True, pages=pages, decision=d)
+                result.update(compiled=True, pages=pages, decision=d, over_one_page=bool(pages and pages > 1))
                 return result
             # over one page: apply the next trim that changes something
             while order:
@@ -110,5 +110,5 @@ def build_one(decision: dict, lib: Library, prefs: dict, outdir: Path, name: str
             else:
                 (outdir / f"{name}.tex").write_text(tex, encoding="utf-8")
                 shutil.copy(pdf, outdir / f"{name}.pdf")
-                result.update(compiled=True, pages=pages, decision=d)
+                result.update(compiled=True, pages=pages, decision=d, over_one_page=bool(pages and pages > 1))
                 return result

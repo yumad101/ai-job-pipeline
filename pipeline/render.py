@@ -41,10 +41,13 @@ def validate(decision: dict, lib: Library) -> list[str]:
         if c not in lib.coursework:
             probs.append(f"coursework: '{c}' is not in the master")
     allowed = lib.skill_items_lower()
+    labels = {l.strip().lower() for l in lib.skills}
     for row in decision.get("skills") or []:
         if not (isinstance(row, (list, tuple)) and len(row) == 2):
             probs.append(f"skills: row must be [label, [items]] got {row!r}")
             continue
+        if str(row[0]).strip().lower() not in labels:
+            probs.append(f"skills: label '{row[0]}' is not a skills row label in the master")
         for item in row[1]:
             if item.lower() not in allowed:
                 probs.append(f"skills.{row[0]}: '{item}' is not on the master skills lines")

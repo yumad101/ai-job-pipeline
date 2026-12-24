@@ -37,10 +37,20 @@ def repo_files() -> list[Path]:
     return [ROOT / p for p in out.split("\0") if p and (ROOT / p).is_file()]
 
 
-BINARY_SUFFIXES = {".png", ".pdf"}   # compressed bytes: pattern hits there are noise; screenshots are reviewed by eye
+BINARY_SUFFIXES = {".png"}   # compressed bytes: pattern hits there are noise; screenshots are reviewed by eye
+
+
+def _pdf_text(p: Path) -> str:
+    from pypdf import PdfReader
+    try:
+        return "\n".join((pg.extract_text() or "") for pg in PdfReader(str(p)).pages)
+    except Exception:
+        return ""
 
 
 def _text(p: Path) -> str:
+    if p.suffix.lower() == ".pdf":           # PDF streams are compressed; scan the extracted text instead
+        return _pdf_text(p)
     if p.suffix.lower() in BINARY_SUFFIXES:
         return ""
     return p.read_bytes().decode("utf-8", errors="ignore")
@@ -102,3 +112,8 @@ def test_email_rule_allows_only_placeholders():
     assert not _email_not_allowed(EMAIL.search("123+someone" + "@users.noreply." + "github.com"))
     assert _email_not_allowed(EMAIL.search("someone" + "@gmail.com"))
     assert _email_not_allowed(EMAIL.search("someone" + "@example.com.evil.io"))
+
+
+def test_pdf_text_is_scanned():
+    pdfs = [p for p in repo_files() if p.suffix.lower() == ".pdf"]
+    assert pdfs and any("Alex Rivera" in _text(p) for p in pdfs)

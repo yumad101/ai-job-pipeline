@@ -32,6 +32,8 @@ export async function setStatus(id: string, status: JobStatus, note?: string, ap
 export type SprintInput = { max: number; min: number; mode: "fresh" | "backlog" | "both" | ""; loc: string; lookback: number };
 
 export async function startSprint(input: SprintInput): Promise<{ ok: boolean; message: string; url?: string }> {
+  // Demo modes never reach the real routine, even if ROUTINE_FIRE_* happens to be set in the local environment.
+  if (DEMO) return { ok: false, message: "Sprints are disabled in demo mode." };
   const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(Number(n) || 0)));
   const max = clamp(input.max, 1, 25);
   const min = clamp(input.min, 0, max);
@@ -159,6 +161,7 @@ export async function checkManualLinks(urls: string[]): Promise<{ ok: boolean; m
 export type ManualItem = { url: string; jd_text?: string };
 
 export async function startManualSprint(items: ManualItem[]): Promise<{ ok: boolean; message: string; url?: string }> {
+  if (DEMO) return { ok: false, message: "Manual sprints are disabled in demo mode." };
   if (!Array.isArray(items) || !items.length) return { ok: false, message: "Add at least one link." };
   if (!(await isOwner())) return { ok: false, message: "Not allowed" };
   // Check again on the server: the dialog's answer may be stale, and nothing from the browser is trusted.
@@ -179,7 +182,7 @@ export async function startManualSprint(items: ManualItem[]): Promise<{ ok: bool
   }
   const request_id = randomUUID();
   const skipped = checks.length - send.length;
-  if (DEMO) return { ok: true, message: `Demo: would send ${send.length} link(s) as manual=${request_id}${skipped ? `, skipping ${skipped}` : ""}.` };
+  if (DEMO) return { ok: false, message: `Demo: would send ${send.length} link(s) as manual=${request_id}${skipped ? `, skipping ${skipped}` : ""}.` };
   const supabase = await createClient();
   const rows = send.map((c) => ({ request_id, url: c.url, url_norm: c.url_norm, jd_text: (text.get(c.url) ?? "") || null }));
   const ins = await supabase.from("manual_links").insert(rows);

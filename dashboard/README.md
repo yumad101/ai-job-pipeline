@@ -18,7 +18,7 @@ See `.env.example`. `ROUTINE_FIRE_URL` / `ROUTINE_FIRE_TOKEN` come from the rout
 ## Local
 ```
 npm install
-JOBQUEST_DEMO=1 npm run dev       # committed sample dataset (dashboard/demo/), no sign-in, dev only
+JOBQUEST_DEMO=1 npm run dev       # committed sample dataset (dashboard/demo/), no sign-in, dev only; sprints disabled
 JOBQUEST_DEMO=local npm run dev   # preview your own ../out and ../state without signing in (dev only)
 npm run dev                   # real data: sign in with the magic link
 ```

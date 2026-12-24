@@ -51,7 +51,7 @@ Run data (`out/`, `state/`) is committed only in a **private fork** that sets `C
      "experience": {"lumen": ["lumen.3","lumen.1"], "harborview": ["harborview.1"], "brightleaf": []},
      "projects": {"recipe": ["recipe.1","recipe.2"], "transit": []},
      "coursework": ["Data Structures and Algorithms", "Statistical Machine Learning"] ,
-     "skills": [["Programming Languages", ["Python","TypeScript"]], ["AI & Agents", ["Claude Code","RAG"]]],
+     "skills": [["Programming Languages", ["Python","TypeScript"]], ["AI & ML", ["Claude Code","RAG"]]],
      "leadership": {"entries": {"osg_mentor": ["osg_mentor.1"], "osg_lead": []}, "reason": "JD asks for mentoring"},
      "cover_letter": null,
      "notes": "one line on what you emphasized"}
@@ -60,7 +60,7 @@ Run data (`out/`, `state/`) is committed only in a **private fork** that sets `C
 ```
 - Keys in `experience`, `projects`, `leadership.entries` must exist in the library. Order inside each list is the order on the page.
 - `coursework`: subset of the master's course names, or `[]` to drop the section.
-- `skills`: 3–4 rows; every item must appear in the master skills lines (the validator checks case-insensitively). Row labels are free text.
+- `skills`: 3–4 rows; every item must appear in the master skills lines and every row label must be one of the master's skills-row labels (the validator checks both case-insensitively; `build` rejects anything else).
 - `leadership`: `null` to omit the section (the usual case). If present, `reason` is required.
 - `meta` (score entries, manual sprints only): `{"company": .., "title": .., "location": ..}` for the fields a candidate lists in `needs_meta`, read from its `jd_text`. `select` copies them onto the candidate before build names the files.
 - `cover_letter`: `null` unless `requires_cover_letter` is `required` or `encouraged`. Then a plain-text letter ≤ 250 words following `profile/cover_letter_voice.md`. Facts only from the library.
