@@ -23,5 +23,5 @@ npm run dev                   # real data: sign in with the magic link
 ```
 
 ## Deploy (Vercel)
-Project root directory `dashboard`. `vercel.json` skips builds when a commit doesn't touch this folder (the routine's daily
-result commits). Supabase Auth → URL configuration must allow `https://<domain>/auth/callback`.
+Project root directory `dashboard`. `vercel.json` skips builds when a commit doesn't touch this folder (for example a private
+fork's daily run-data commits). Supabase Auth → URL configuration must allow `https://<domain>/auth/callback`.

@@ -19,7 +19,7 @@
   (`*.fullyjustified.net` = tectonic's LaTeX package bundle. The two Google hosts are for `sheet-sync`. Add `api.adzuna.com` if Adzuna is enabled.) Path: claude.ai/code → environment selector → add environment, or the routine editor → Advanced settings → General → Cloud environment.
 - Environment variables (names in `.env.example`; never commit values): `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` (service role). Optional: `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`; for the application sheet `GOOGLE_SHEET_ID` and `GOOGLE_SA_JSON` (a Google Cloud service-account key, raw JSON or base64; share the sheet with that account as Editor). Without them the matching step just skips.
 - Connectors: Supabase (fallback path for `upsert.sql`).
-- Repo: this one, with the Claude Code GitHub app granted access so the routine can push.
+- Repo: a **private fork** of this one if you want run history. The routine commits `out/` and `state/` (tailored resumes, application status) only when the environment sets `COMMIT_RUN_DATA=1`. Set that flag only on a private fork, after removing `out/` and `state/` from the fork's `.gitignore`, and grant the Claude Code GitHub app access so the routine can push. Never set it for this public repo, and never `git add -f` ignored paths. Without the flag the routine writes run data locally and commits nothing.
 - Allowed tools: Bash, Read, Write, Edit, Glob, Grep.
 - Model: `claude-opus-5-5`.
 - Prompt: `routine/PROMPT.md`.

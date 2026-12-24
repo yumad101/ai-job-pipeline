@@ -547,7 +547,7 @@ def _publish_manual_links(store, run_id: str, built: dict, summary: Path) -> Non
 NET_HOSTS = {
     "linkedin": "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=engineer&location=California&start=0",
     "greenhouse": "https://boards-api.greenhouse.io/v1/boards/anthropic/jobs",
-    "lever": "https://api.lever.co/v0/postings/veeva?mode=json&limit=1",
+    "lever": "https://api.lever.co/v0/postings/leverdemo?mode=json&limit=1",   # Lever's public demo board
     "ashby": "https://api.ashbyhq.com/posting-api/job-board/supabase",
     "hn_algolia": "https://hn.algolia.com/api/v1/search?query=hiring&hitsPerPage=1",
     "ycombinator": "https://www.ycombinator.com/jobs",

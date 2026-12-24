@@ -6,7 +6,7 @@ candidate:
   phone: ""                    # optional; left out of cover letters when empty
   city: Oakland, CA
   graduated: 2024-06
-  years_experience: 1          # used for the "N+ years" prefilter
+  years_experience: 2          # used for the "N+ years" prefilter
 
 daily_cap: 10                  # max tailored resumes per run
 overflow_min_score: 50         # overflow list shows un-tailored jobs scoring at least this (50 = stretch and up)

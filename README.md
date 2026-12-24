@@ -13,10 +13,11 @@ This copy ships with a **made-up sample profile** ("Alex Rivera") so it runs end
 - `supabase/migrations/` — schema.
 - `state/` — jsonl mirror of known jobs, so dedupe works even when Supabase is unreachable (created on first run, not committed).
 - `out/<date>/` — tailored resumes, cover letters, job descriptions and the run summary (not committed).
+- Run data (`out/`, `state/`) is gitignored and never committed here. Keep run history only in a private fork that sets `COMMIT_RUN_DATA=1` (see `routine/README.md`); never `git add -f` ignored paths.
 - `.env.example` — every setting is an env var; with none set the pipeline runs offline-first on the `state/` mirror.
 
 ```
-uv sync
+uv sync --extra dev                                                        # pytest is in the dev extra
 uv run pytest
 uv run python -m pipeline.run all --sources ats,hn --heuristic --dry-run   # smoke run, writes only local files
 uv run python -m pipeline.run discover <slug>                              # which ATS a company uses

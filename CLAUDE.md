@@ -1,6 +1,6 @@
 # job-pipeline — instructions for the daily routine
 
-You are running the candidate's morning job pipeline. The candidate is whoever `profile/` describes; in this public repo that is the made-up sample "Alex Rivera". You start with zero memory of earlier runs; everything you need is in this repo and in the Supabase project (or the `state/` mirror when Supabase is not configured). Work through the steps below in order, keep going when a single source fails, and finish with a committed `out/<date>/SUMMARY.md` even if parts failed.
+You are running the candidate's morning job pipeline. The candidate is whoever `profile/` describes; in this public repo that is the made-up sample "Alex Rivera". You start with zero memory of earlier runs; everything you need is in this repo and in the Supabase project (or the `state/` mirror when Supabase is not configured). Work through the steps below in order, keep going when a single source fails, and finish with `out/<date>/SUMMARY.md` written (committed only in a private fork, see below) even if parts failed.
 
 ## Hard rules
 1. **Never invent experience.** Every resume bullet, skill and course on a tailored copy comes from the library printed by `uv run python -m pipeline.run library`. You only choose, order and omit. The build step rejects unknown keys; do not try to work around it.
@@ -36,7 +36,7 @@ uv run python -m pipeline.run build         # validates decisions, renders .tex,
 uv run python -m pipeline.run publish       # Supabase upsert (or SQL file), out/<date>/<HHMM>/, SUMMARY.md
 ```
 Then `uv run python -m pipeline.run sheet-sync`: it copies the candidate's applications (Apply clicks in Job Quest, later status changes) into their Google Sheet (id from the `GOOGLE_SHEET_ID` env var, tab in `profile/preferences.yaml`; it skips when either the id or `GOOGLE_SA_JSON` is unset). It only appends rows and rewrites Response Status when the Job Quest status changed; never edit the sheet another way.
-Commit `out/` and `state/` with message `run: <run_id>` (start printed it) and push to `main`.
+Run data (`out/`, `state/`) is committed only in a **private fork** that sets `COMMIT_RUN_DATA=1`: there, commit `out/` and `state/` with message `run: <run_id>` (start printed it) and push to `main`. Without that flag (the public default) skip the commit and push. `out/` and `state/` are gitignored here; never `git add -f` an ignored path.
 
 ## decisions.json schema
 ```json

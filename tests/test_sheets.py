@@ -11,7 +11,7 @@ def job(**kw):
             "apply_url": None, "criteria": {"Industries": "Software Development", "Employment type": "Full-time"},
             "jd_text": "This role is hybrid, 3 days in office.", "cover_letter_path": None, "hold_note": None,
             "referral_contact": None, "apply_note": None, "status": "applied", "sheet_status": None,
-            "applied_at": "2026-10-28T21:34:57+00:00"}
+            "applied_at": "2026-03-10T18:00:00+00:00"}
     return {**base, **kw}
 
 
@@ -40,8 +40,8 @@ class FakeClient:
         self.appends.append((rng, rows))
 
 
-OLD = ["Contoso Health (sample)", "Analyst Intern", "Healthcare", "Springfield", "Hybrid", "Internship", "", "1/31/2025",
-       "LinkedIn, Workday", "https://careers.example.com/job/R1", "", "Ghosted", ""]
+OLD = ["Fabrikam Studios (sample)", "Junior Data Engineer", "Media", "Springfield", "Remote", "Full Time", "", "6/2/2025",
+       "Company Website", "https://careers.example.com/job/R1", "", "No Response", ""]
 
 
 def test_platform_names_the_finding_site_and_the_application_site():
@@ -67,14 +67,14 @@ def test_work_type_job_type_and_referral():
 
 
 def test_applied_date_is_pacific():
-    assert sheets.applied_date("2026-11-11T19:06:29.99386+00:00") == "11/11/2026"
-    assert sheets.applied_date("2026-11-10T00:37:52+00:00") == "11/9/2026"     # 4:37 pm PT the day before
+    assert sheets.applied_date("2026-04-15T19:06:00.5+00:00") == "4/15/2026"
+    assert sheets.applied_date("2026-04-15T00:30:00+00:00") == "4/14/2026"     # 5:30 pm PT the day before
 
 
 def test_row_for_fills_every_column():
     r = sheets.row_for(job(apply_note="=great team", cover_letter_path="out/x/Cover.pdf"))
     assert r == ["Northwind Robotics", "AI Engineer", "Software Development", "Springfield, CA", "Hybrid", "Full Time", "",
-                 "10/28/2026", "LinkedIn", "https://www.linkedin.com/jobs/view/1/", "Yes", "Applied and Waiting",
+                 "3/10/2026", "LinkedIn", "https://www.linkedin.com/jobs/view/1/", "Yes", "Applied and Waiting",
                  "'=great team", "linkedin:1"]
 
 
@@ -101,7 +101,7 @@ def test_status_change_rewrites_only_response_status():
 
 def test_hand_edit_survives_when_status_is_unchanged():
     row = sheets.row_for(job())
-    row[11] = "Ghosted"
+    row[11] = "Phone Screen"
     client = FakeClient([HEADERS + [ID_HEADER], row])
     store = FakeStore([job(sheet_status="applied")])
     assert sync(store, client, "Applications")["unchanged"] == 1
@@ -109,8 +109,8 @@ def test_hand_edit_survives_when_status_is_unchanged():
 
 
 def test_hand_added_row_is_linked_by_link_not_duplicated():
-    hand = ["Northwind Robotics", "AI Eng", "", "", "", "", "", "10/29/2026", "LinkedIn",
-            "https://linkedin.com/jobs/view/1?trk=abc", "", "Emailed Back", "mine"]
+    hand = ["Northwind Robotics", "AI Eng", "", "", "", "", "", "3/11/2026", "LinkedIn",
+            "https://linkedin.com/jobs/view/1?trk=abc", "", "Phone Screen", "mine"]
     client = FakeClient([HEADERS, hand])
     store = FakeStore([job()])
     c = sync(store, client, "Applications")
@@ -120,8 +120,8 @@ def test_hand_added_row_is_linked_by_link_not_duplicated():
 
 
 def test_same_company_and_title_from_a_year_ago_is_a_new_row():
-    old = ["Northwind Robotics", "AI Engineer", "", "", "", "", "", "5/20/2025", "", "", "", "Rejected me", ""]
-    close = ["Northwind Robotics", "AI Engineer", "", "", "", "", "", "10/30/2026", "", "", "", "Applied and Waiting", ""]
+    old = ["Northwind Robotics", "AI Engineer", "", "", "", "", "", "2/3/2025", "", "", "", "Rejected me", ""]
+    close = ["Northwind Robotics", "AI Engineer", "", "", "", "", "", "3/12/2026", "", "", "", "Applied and Waiting", ""]
     assert sync(FakeStore([job()]), FakeClient([HEADERS, old]), "Applications")["added"] == 1
     assert sync(FakeStore([job()]), FakeClient([HEADERS, close]), "Applications")["linked"] == 1
 
