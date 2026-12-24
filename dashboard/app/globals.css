@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --color-abyss: #05060a;
+  --color-crypt: #0c0e14;
+  --color-crypt-2: #12151d;
+  --color-crypt-3: #191d27;
+  --color-edge: #252a36;
+  --color-edge-hi: #3a4152;
+  --color-silver: #e4e7ee;
+  --color-ash: #8d93a3;
+  --color-dim: #5c6273;
+  --color-violet: #8b6cf6;
+  --color-violet-deep: #4c2fb8;
+  --color-mako: #4fe3c1;
+  --color-ember: #e0465f;
+  --color-gold: #d2ac57;
+
+  --font-display: var(--font-cinzel), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jbm), ui-monospace, SFMono-Regular, monospace;
+
+  --shadow-glow: 0 0 0 1px rgb(139 108 246 / 0.35), 0 0 24px -4px rgb(139 108 246 / 0.45);
+  --shadow-glow-mako: 0 0 0 1px rgb(79 227 193 / 0.35), 0 0 22px -6px rgb(79 227 193 / 0.5);
+}
+
+:root { color-scheme: dark; }
+
+html, body { background: var(--color-abyss); }
+
+body {
+  color: var(--color-silver);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(76 47 184 / 0.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(224 70 95 / 0.07), transparent 60%),
+    var(--color-abyss);
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+
+/* faint engraved grid */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.018) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 30%, black, transparent 75%);
+}
+
+/* notched corners: the "blade" card silhouette */
+.notched {
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+.notched-sm {
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+
+.rune-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-edge-hi), transparent);
+}
+
+.text-engraved {
+  font-family: var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@keyframes rise {
+  0% { opacity: 0; transform: translateY(6px); }
+  15% { opacity: 1; transform: translateY(0); }
+  80% { opacity: 1; transform: translateY(-14px); }
+  100% { opacity: 0; transform: translateY(-22px); }
+}
+.xp-rise { animation: rise 1.6s ease-out forwards; }
+
+@keyframes ember-flicker {
+  0%, 100% { filter: drop-shadow(0 0 4px rgb(224 70 95 / 0.6)); }
+  50% { filter: drop-shadow(0 0 9px rgb(210 172 87 / 0.8)); }
+}
+.flame { animation: ember-flicker 2.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-rise, .flame { animation: none; }
+}
+
+:focus-visible { outline: 2px solid var(--color-violet); outline-offset: 2px; }

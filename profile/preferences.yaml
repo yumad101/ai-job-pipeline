@@ -1,0 +1,149 @@
+# SAMPLE PROFILE. "Alex Rivera" is a made-up person used to show how the pipeline works.
+# Replace these values with your own. The pipeline re-reads this file on every run.
+candidate:
+  name: Alex Rivera
+  email: alex.rivera@example.com
+  phone: ""                    # optional; left out of cover letters when empty
+  city: Oakland, CA
+  graduated: 2024-06
+  years_experience: 1          # used for the "N+ years" prefilter
+
+daily_cap: 10                  # max tailored resumes per run
+overflow_min_score: 50         # overflow list shows un-tailored jobs scoring at least this (50 = stretch and up)
+lookback_hours: 26             # a little more than 24 h so nothing slips between runs
+max_candidates_for_scoring: 60 # Claude scores at most this many (highest prescore first)
+
+sheet:                         # optional application tracker (pipeline.run sheet-sync)
+  tab: Applications            # the spreadsheet id comes from the GOOGLE_SHEET_ID env var, never from this file
+
+titles:
+  include:                     # at least one must appear in the title (case-insensitive)
+    - software engineer
+    - software developer
+    - full stack
+    - full-stack
+    - fullstack
+    - backend engineer
+    - back-end engineer
+    - frontend engineer
+    - front-end engineer
+    - ai engineer
+    - ai solutions
+    - applied ai
+    - machine learning engineer
+    - ml engineer
+    - forward deployed
+    - solutions engineer
+    - data scientist
+    - data engineer
+    - data analyst
+    - analytics engineer
+    - founding engineer
+    - new grad
+    - early career
+    - associate software
+  exclude:                     # any of these in the title drops the job
+    - senior
+    - sr.
+    - "sr "
+    - staff
+    - principal
+    - lead
+    - manager
+    - director
+    - head of
+    - vp
+    - intern
+    - internship
+    - phd
+    - architect
+    - "ii"
+    - iii
+    - iv
+    - embedded
+    - firmware
+    - hardware
+    - robotics
+    - computer vision
+    - security engineer
+    - site reliability
+    - sre
+    - devops
+    - qa
+    - test engineer
+    - sales
+    - recruiter
+    - contract
+
+max_years_required: 2          # "3+ years" style requirements above this are dropped
+
+locations:
+  mode: any                    # any = no location limit; allow = only the list below
+  remote_ok: true              # with mode allow, remote jobs always pass
+  allow:                       # used only when mode is allow; a sprint's loc=... replaces it for that run
+    - san francisco
+    - sf
+    - bay area
+    - oakland
+    - berkeley
+    - palo alto
+    - menlo park
+    - mountain view
+    - sunnyvale
+    - san jose
+    - santa clara
+    - redwood city
+    - san mateo
+    - south san francisco
+    - foster city
+    - fremont
+    - pleasanton
+    - walnut creek
+    - concord
+    - emeryville
+    - cupertino
+    - los gatos
+    - united states
+    - remote
+    - california
+
+companies:
+  exclude: []                  # exact company names to never surface
+
+linkedin:
+  searches:                    # keep this short; LinkedIn rate-limits after ~5 guest searches.
+                               # LinkedIn needs a location per search; a sprint's loc=... overrides these locations.
+    - {keywords: "software engineer new grad", location: "United States"}
+    - {keywords: "ai engineer", location: "United States"}
+    - {keywords: "machine learning engineer", location: "United States"}
+    - {keywords: "data engineer", location: "United States"}
+  experience_levels: ["1", "2", "3"]   # f_E: 1 internship, 2 entry, 3 associate
+
+# Public ATS boards polled directly (most reliable source). Check a slug with:
+#   uv run python -m pipeline.run discover <company-slug>
+ats_watchlist:
+  - {name: Anthropic, ats: greenhouse, slug: anthropic}
+  - {name: Vercel, ats: greenhouse, slug: vercel}
+  - {name: Cloudflare, ats: greenhouse, slug: cloudflare}
+  - {name: Databricks, ats: greenhouse, slug: databricks}
+  - {name: Notion, ats: ashby, slug: notion}
+  - {name: Ramp, ats: ashby, slug: ramp}
+  - {name: Supabase, ats: ashby, slug: supabase}
+  - {name: Replit, ats: ashby, slug: replit}
+
+hn_who_is_hiring: true         # current month's "Ask HN: Who is hiring?" thread via Algolia
+yc_jobs: true                  # ycombinator.com/jobs public listing (best effort)
+adzuna: false                  # set true and export ADZUNA_APP_ID / ADZUNA_APP_KEY to enable
+
+# Order in which sections are trimmed when a resume runs over one page.
+# <project key>_project drops that project; <experience key>_last_bullet drops that entry's last bullet.
+trim_order:
+  - coursework
+  - languages_row
+  - recipe_project
+  - leadership_bullets
+  - leadership_section
+  - brightleaf_last_bullet
+  - harborview_last_bullet
+  - lumen_last_bullet
+min_bullets_per_entry: 2

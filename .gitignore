@@ -1,0 +1,27 @@
+# secrets: never commit real env files (the templates are allowed)
+.env*
+!.env.example
+*.pem
+*service-account*.json
+*credentials*.json
+
+# pipeline run output (personal data lives here)
+out/
+state/
+work/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / Next.js (dashboard/.gitignore has the full list)
+node_modules/
+.next/
+.vercel/
+*.tsbuildinfo
+
+# OS / logs
+.DS_Store
+*.log
